@@ -1,0 +1,44 @@
+ALTER SESSION SET CURRENT_SCHEMA = FINANCISTA;
+
+-- Limpieza previa por si se reejecuta el script
+BEGIN EXECUTE IMMEDIATE 'DROP INDEX FINANCISTA.IDX_I4_MOV_TIPO_FECHA_CTA'; EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP INDEX FINANCISTA.IDX_I4_MOV_CTA_FECHA_TIPO'; EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP INDEX FINANCISTA.IDX_I4_GASTOS_MOV_CAT'; EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP INDEX FINANCISTA.IDX_I4_TRANSF_ORIG_MONTO'; EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP INDEX FINANCISTA.IDX_I4_TRANSF_DEST_MONTO'; EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+
+-- 1. Índices compuestos en MOVIMIENTOS para filtros por tipo, fecha y cuenta (Reportes 13, 14 y 20)
+CREATE INDEX FINANCISTA.IDX_I4_MOV_TIPO_FECHA_CTA
+  ON FINANCISTA.MOVIMIENTOS (tipo, fecha, id_cuenta, monto);
+
+CREATE INDEX FINANCISTA.IDX_I4_MOV_CTA_FECHA_TIPO
+  ON FINANCISTA.MOVIMIENTOS (id_cuenta, fecha, tipo, monto);
+
+-- 2. Índice de cobertura en GASTOS para cruce por movimiento y categoría (Reporte 25)
+CREATE INDEX FINANCISTA.IDX_I4_GASTOS_MOV_CAT
+  ON FINANCISTA.GASTOS (id_movimiento, id_categoria);
+
+-- 3. Índices en TRANSFERENCIAS por cuenta origen y destino para conciliación (Reporte 27)
+CREATE INDEX FINANCISTA.IDX_I4_TRANSF_ORIG_MONTO
+  ON FINANCISTA.TRANSFERENCIAS (id_cuentaog, monto);
+
+CREATE INDEX FINANCISTA.IDX_I4_TRANSF_DEST_MONTO
+  ON FINANCISTA.TRANSFERENCIAS (id_cuentades, monto);
+
+-- 4. Actualización de estadísticas del esquema para que el optimizador aproveche los nuevos índices
+BEGIN
+  DBMS_STATS.GATHER_SCHEMA_STATS('FINANCISTA');
+END;
+/
+
+-- 5. Verificación de estado de los índices creados
+SELECT index_name, table_name, status
+  FROM all_indexes
+ WHERE owner = 'FINANCISTA'
+   AND index_name LIKE 'IDX_I4_%'
+ ORDER BY table_name, index_name;

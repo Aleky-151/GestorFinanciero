@@ -44,7 +44,7 @@ public class UsuarioService {
 
         Usuario u = new Usuario();
         u.setUsuario(f.getUsuario());
-        u.setClave(encoder.encode(f.getClave()));   // BCrypt, nunca texto plano
+        u.setClave(encoder.encode(f.getClave()));   
         u.setCliente(c);
         usuarioRepo.save(u);
     }
