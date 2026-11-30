@@ -1,0 +1,9 @@
+# Respaldo logico del esquema FINANCISTA (Data Pump)
+# Uso (cmd):  expdp financista/financista@localhost:1521/XEPDB1 PARFILE=expdp_financista.par
+SCHEMAS=FINANCISTA
+DIRECTORY=DIR_RESPALDO
+DUMPFILE=financista_full.dmp
+LOGFILE=expdp_financista.log
+REUSE_DUMPFILES=YES
+# Copia consistente en un instante unico
+FLASHBACK_TIME=SYSTIMESTAMP
