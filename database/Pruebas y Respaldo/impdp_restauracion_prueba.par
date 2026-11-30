@@ -1,0 +1,11 @@
+# Restauracion de PRUEBA: el respaldo se carga en otro esquema (FINANCISTA_REST)
+# para no tocar la base real. Ejecutar con un usuario privilegiado:
+#   impdp system/<clave>@localhost:1521/XEPDB1 PARFILE=impdp_restauracion_prueba.par
+SCHEMAS=FINANCISTA
+REMAP_SCHEMA=FINANCISTA:FINANCISTA_REST
+DIRECTORY=DIR_RESPALDO
+DUMPFILE=financista_full.dmp
+LOGFILE=impdp_restauracion_prueba.log
+TABLE_EXISTS_ACTION=REPLACE
+# El job de vencimiento no debe duplicarse en el esquema de prueba
+EXCLUDE=PROCOBJ
